@@ -26,6 +26,16 @@
     (testing "After worktree-remove, the folder is empty."
       (is (empty? (worktree-list-dir))))))
 
+(deftest worktree-remove-dirty
+  (let [tempdir (fs/create-temp-dir)
+        worktree-dir (str (fs/file tempdir beginning-of-time))]
+    (timemachine/worktree-add "." worktree-dir beginning-of-time)
+    (try
+      (spit (fs/file worktree-dir "newfile.txt") "can you handle this?")
+      (finally
+        (timemachine/worktree-remove "." worktree-dir)))
+    (is (not (fs/exists? worktree-dir)))))
+
 (deftest do-at
   (is (= (timemachine/do-at beginning-of-time (constantly ::result))
          ::result))

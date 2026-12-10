@@ -15,7 +15,7 @@
 
 (defn worktree-remove [dir worktree]
   (p/shell {:dir dir :out :discard :err :discard}
-           "git worktree remove" worktree))
+           "git worktree remove --force" worktree))
 
 (defn ^{:indent 1} do-at
   "Run a function with access to this Git repo at a previous point in time
