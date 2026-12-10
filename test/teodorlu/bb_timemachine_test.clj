@@ -1,5 +1,7 @@
 (ns teodorlu.bb-timemachine-test
   (:require [babashka.fs :as fs]
+            [babashka.process :as p]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [teodorlu.bb-timemachine :as timemachine]))
 
@@ -44,4 +46,31 @@
                      (->> (fs/list-dir dir)
                           (map fs/file-name)
                           set)))
-                 "deps.edn")))
+                 "deps.edn"))
+
+  (testing "by default, do-at deletes the worktree and the worktree folder"
+    (let [!folder (promise)]
+      (timemachine/do-at beginning-of-time
+        (fn [dir] (deliver !folder dir)))
+      (is (not (fs/exists? @!folder)))))
+
+  (testing "delete worktree, keep folder"
+    (let [!folder (promise)]
+      (timemachine/do-at beginning-of-time
+        (fn [dir] (deliver !folder dir))
+        {:delete-worktree-dir false})
+      (is (fs/exists? @!folder))
+      (is (not (str/includes? (:out (p/shell {:out :string :err :discard} "git worktree list"))
+                              @!folder)))))
+
+  (testing "keep everything"
+    (let [!folder (promise)]
+      (timemachine/do-at beginning-of-time
+        (fn [dir] (deliver !folder dir))
+        {:delete-worktree-dir false
+         :delete-worktree false})
+      (is (fs/exists? @!folder))
+      (is (str/includes? (:out (p/shell {:out :string :err :discard} "git worktree list"))
+                         @!folder))))
+
+  )

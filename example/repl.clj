@@ -25,3 +25,20 @@ beginning-of-time
                                             (map #(fs/relativize dir %))
                                             (map str))))
 ;; => ("src/teodorlu" "src/teodorlu/bb_timemachine.clj")
+
+(comment
+  (defn list-dir* "A nil-punning list-dir" [dir]
+    (when (fs/exists? dir)
+      (map fs/file-name (fs/list-dir dir))))
+
+  ;; :delete-worktree-dir false
+  ;;  -> files stick around
+  (def the-dir (promise))
+  (timemachine/do-at beginning-of-time
+    #(deliver the-dir %)
+    {:delete-worktree-dir false})
+  (list-dir* @the-dir)
+  ;; => ("tests.edn" "test" "src" "example" "deps.edn" "bb.edn" "README.md" "LICENSE" ".gitignore")
+  ;; look, ma, the files are still there!
+
+  )
