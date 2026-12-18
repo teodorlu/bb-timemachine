@@ -9,7 +9,7 @@
 
 (set! *warn-on-reflection* true)
 
-(def beginning-of-time "2bce149ff003d8c372db63717459ca8c3d241508")
+(def beginning-of-time "HEAD" #_"2bce149ff003d8c372db63717459ca8c3d241508")
 
 (deftest worktree-add-remove
   (let [tempdir (fs/create-temp-dir)
