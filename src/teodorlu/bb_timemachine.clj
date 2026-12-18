@@ -15,8 +15,7 @@
       :out str/trim))
 
 (defn worktree-add [dir path commit-ish]
-  (p/shell {:dir dir :out :discard :err :discard}
-           "git worktree add" path commit-ish))
+  (shell/sh "git" "worktree" "add" path commit-ish :dir dir))
 
 (defn worktree-remove [dir worktree]
   (shell/sh "git" "worktree" "remove" "--force" worktree :dir dir))
