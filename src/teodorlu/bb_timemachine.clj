@@ -2,6 +2,7 @@
   "Run Clojure functions and shell commands back in time"
   (:require [babashka.fs :as fs]
             [babashka.process :as p]
+            [clojure.java.shell :as shell]
             [clojure.string :as str]))
 
 (def default-opts
@@ -18,15 +19,15 @@
            "git worktree add" path commit-ish))
 
 (defn worktree-remove [dir worktree]
-  (p/shell {:dir dir :out :discard :err :discard}
-           "git worktree remove --force" worktree))
+  (shell/sh "git" "worktree" "remove" "--force" worktree :dir dir))
 
 (defn worktree-prune [dir]
-  (p/shell {:dir dir :out :discard :err :discard}
-           "git worktree prune"))
+  (shell/sh "git" "worktree" "prune" :dir dir))
 
 (defn eject-worktree-folder [dir worktree-dir]
-  (fs/delete (fs/file worktree-dir ".git")) ; now it's a normal folder
+  (let [worktree-git-dir (fs/file worktree-dir ".git")]    
+    (when (fs/exists? worktree-git-dir)
+      (fs/delete worktree-git-dir))) ; now it's a normal folder
   (worktree-prune dir) ; and now the dangling reference is gone.
   )
 
@@ -43,20 +44,25 @@
          tempdir (fs/create-temp-dir)
          repo-dir "."
          sha (rev-parse repo-dir git-revision)
-         worktree-dir (str (fs/file tempdir sha))]
-     (worktree-add repo-dir worktree-dir sha)
-     (try
+         worktree-dir (str (fs/file tempdir sha))
+         _ (worktree-add repo-dir worktree-dir sha)
+         cleanup-fn (fn []
+                      (cond
+                        delete-worktree-dir
+                        (worktree-remove repo-dir worktree-dir)
+
+                        (and delete-worktree (not delete-worktree-dir))
+                        (eject-worktree-folder repo-dir worktree-dir)
+
+                        :else nil))
+         runtime (Runtime/getRuntime)
+         hook (Thread. cleanup-fn)]     
+     (.addShutdownHook runtime hook)
+     (try 
        (handle-fn worktree-dir)
        (finally
-         (cond
-           delete-worktree-dir
-           (worktree-remove repo-dir worktree-dir)
-
-           (and delete-worktree (not delete-worktree-dir))
-           (eject-worktree-folder repo-dir worktree-dir)
-
-           :else nil)
-         )))))
+         (cleanup-fn)
+         (.removeShutdownHook runtime hook))))))
 
 (defn ^{:indent 1 :export true} timemachine
   "Entrypoint from babashka tasks.
