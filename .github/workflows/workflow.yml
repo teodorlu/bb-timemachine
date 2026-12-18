@@ -40,7 +40,7 @@ jobs:
         key: "${{ runner.os }}-deps-${{ hashFiles('deps.edn','bb.edn') }}"
 
     - name: Setup Babashka
-      uses: jeroenvandijk/setup-java@squint-rewrite
+      uses: jeroenvandijk/setup-clojure@squint-rewrite
       
       with:
         # Install just one or all simultaneously
