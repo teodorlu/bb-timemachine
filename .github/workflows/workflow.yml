@@ -46,10 +46,10 @@ jobs:
         # Install just one or all simultaneously
         # The value must indicate a particular version of the tool, or use 'latest'
         # to always provision the latest version
-        cli: latest                   # Clojure CLI based on tools.deps
+        cli: latest                    # Clojure CLI based on tools.deps
         # lein: 2.9.1                  # Leiningen
         # boot: 2.8.3                  # Boot.clj
-        bb: 'latest'                 # Babashka
+        bb: latest                     # Babashka
         # clj-kondo: 2022.05.31        # Clj-kondo
         # cljfmt: 0.10.2               # cljfmt
         # cljstyle: 0.16.626           # cljstyle
