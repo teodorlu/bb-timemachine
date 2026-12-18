@@ -117,7 +117,8 @@
             ))))))
 
 (defn sigint 
-  "Ctrl+C on Linux"[proc]
+  "Ctrl+C on Linux"
+  [proc]
   (let [pid (.pid ^java.lang.ProcessImpl (:proc proc))]
     (p/shell "kill" "-INT" (str pid))))
 
