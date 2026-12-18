@@ -58,7 +58,7 @@ jobs:
     - name: Tools Versions
       run: |
         java -version
-        clojure -version
+        clojure --version
         bb --version
 
     - name: Run tests
