@@ -45,11 +45,13 @@ jobs:
         bb: 'latest'
 
     - name: Tools Versions
+      uses: DeLaGuardo/setup-clojure@12.5
       run: |
         java -version
         clojure -version
         bb --version
 
     - name: Run tests
+      uses: DeLaGuardo/setup-clojure@12.5
       run: |
         bb test
