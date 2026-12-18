@@ -40,7 +40,7 @@ jobs:
         key: "${{ runner.os }}-deps-${{ hashFiles('deps.edn','bb.edn') }}"
 
     - name: Setup Babashka
-      uses: DeLaGuardo/setup-clojure@13
+      uses: DeLaGuardo/setup-clojure@13.7.0
       
       with:
         # Install just one or all simultaneously
