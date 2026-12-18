@@ -74,3 +74,34 @@
                          @!folder))))
 
   )
+
+(require '[babashka.process :as p]
+         '[babashka.fs :as fs]
+         '[clojure.java.io :as io])
+
+
+(deftest do-at-process-interruption
+  (let [proc (p/process
+              {:err :inherit}
+              "bb" "-e"
+              (pr-str
+               '(do
+                  (require '[teodorlu.bb-timemachine :refer [do-at]])
+                  (do-at "HEAD"
+                         (fn [dir]
+                           (println (str dir))
+                           (println "Sleeping")
+                           (flush)
+                           @(promise))))))]
+    (with-open [reader (io/reader (:out proc))]
+      (try
+        (let [dir (.readLine reader)]
+          (is (= "Sleeping" (.readLine reader)))
+          (is (fs/exists? dir))
+
+          (p/destroy proc)
+          @proc
+          (is (not (fs/exists? dir))))        
+        (finally
+          (when (p/alive? proc)
+            (p/destroy proc)))))))
