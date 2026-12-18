@@ -40,8 +40,8 @@ jobs:
         key: "${{ runner.os }}-deps-${{ hashFiles('deps.edn','bb.edn') }}"
 
     - name: Setup Babashka
-      # uses: jeroenvandijk/setup-clojure@squint-rewrite
-      uses: delaguardo/setup-clojure@13
+      uses: jeroenvandijk/setup-clojure@squint-rewrite
+      # uses: delaguardo/setup-clojure@13
       
       
       with:
