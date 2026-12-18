@@ -62,6 +62,7 @@ jobs:
         java -version
         clojure --version
         bb --version
+        git version
 
     - name: Run tests
       run: |
